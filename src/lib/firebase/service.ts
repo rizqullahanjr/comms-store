@@ -14,18 +14,9 @@ import {
     deleteDoc
 } from 'firebase/firestore'
 import app from './init'
-import {
-    deleteObject,
-    getDownloadURL,
-    getStorage,
-    ref,
-    uploadBytesResumable
-} from 'firebase/storage'
 import { IUsers } from '@/types/database'
 
 const firestore = getFirestore(app)
-
-const storage = getStorage(app)
 
 export async function retrieveData(collectionName: string) {
     const snapshot = await getDocs(collection(firestore, collectionName))
@@ -106,57 +97,6 @@ export async function deleteData(
         })
         .catch(error => {
             console.error(`Firestore deleteData (${collectionName}/${id}) error:`, error)
-            callback(false)
-        })
-}
-
-export async function uploadFile(
-    id: string,
-    file: any,
-    newName: string,
-    collection: string,
-    callback: Function
-) {
-    if (file) {
-        if (file.size < 1048576) {
-            const storageRef = ref(
-                storage,
-                `images/${collection}/${id}/${newName}`
-            )
-            const uploadTask = uploadBytesResumable(storageRef, file)
-            uploadTask.on(
-                'state_changed',
-                snapshot => {
-                    const progress =
-                        (snapshot.bytesTransferred / snapshot.totalBytes) * 100
-                    // console.log('Upload is ' + progress + '% done')
-                },
-                error => {
-                    console.log(error)
-                },
-                () => {
-                    getDownloadURL(uploadTask.snapshot.ref).then(
-                        (downloadURL: any) => {
-                            callback(true, downloadURL)
-                        }
-                    )
-                }
-            )
-        } else {
-            return callback(false)
-        }
-    }
-
-    return true
-}
-
-export async function deleteFile(url: string, callback: Function) {
-    const storageRef = ref(storage, url)
-    await deleteObject(storageRef)
-        .then(() => {
-            callback(true)
-        })
-        .catch(() => {
             callback(false)
         })
 }

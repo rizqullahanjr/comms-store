@@ -16,6 +16,7 @@
     "axios": "^1.7.7",
     "bcryptjs": "^3.0.3",
     "boxicons": "^2.1.4",
+    "cloudinary": "^2.11.0",
     "firebase": "^10.14.0",
     "firebase-admin": "^13.0.2",
     "firebase-tools": "^13.25.0",

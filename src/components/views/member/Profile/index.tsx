@@ -6,7 +6,7 @@ import styles from './Profile.module.scss'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import FallbackImage from '@/components/ui/FallbackImage'
-import { uploadFile } from '@/lib/firebase/service'
+import uploadService from '@/services/upload'
 import {
     Dispatch,
     FormEvent,
@@ -69,50 +69,61 @@ const ProfileMemberView = () => {
     }
 
     // Handle profile picture update
-    const handleChangeProfilePicture = (e: FormEvent<HTMLFormElement>) => {
+    const handleChangeProfilePicture = async (
+        e: FormEvent<HTMLFormElement>
+    ) => {
         e.preventDefault()
-        setIsLoading('picture')
         const form = e.target as HTMLFormElement
-        const file = form.image.files[0]
-        const newName = 'profile.' + file.name.split('.')[1]
+        const file: File | undefined = form.image.files[0]
 
-        if (file) {
-            uploadFile(
-                profile.id,
+        if (!file) {
+            return
+        }
+
+        if (file.size >= 1048576) {
+            setToaster({
+                variant: 'danger',
+                message: 'Image size should not exceed 1MB'
+            })
+            return
+        }
+
+        setIsLoading('picture')
+        try {
+            const newImageURL = await uploadService.uploadImage(
                 file,
-                newName,
                 'users',
-                async (status: any, newImageURL: string) => {
-                    if (status) {
-                        const data = {
-                            image: newImageURL
-                        }
-                        const result = await userServices.updateProfile(data)
-                        if (result.status === 200) {
-                            setIsLoading('')
-                            setProfile({
-                                ...profile,
-                                image: newImageURL
-                            })
-                            setChangeImage({})
-                            form.reset()
-                            setToaster({
-                                variant: 'success',
-                                message: 'Profile Image Updated Successfully'
-                            })
-                        } else {
-                            setIsLoading('')
-                        }
-                    } else {
-                        setIsLoading('')
-                        setChangeImage({})
-                        setToaster({
-                            variant: 'danger',
-                            message: 'Failed to Change Profile Picture'
-                        })
-                    }
-                }
+                profile.id
             )
+            const result = await userServices.updateProfile({
+                image: newImageURL
+            })
+            if (result.status === 200) {
+                setProfile({
+                    ...profile,
+                    image: newImageURL
+                })
+                setChangeImage({})
+                form.reset()
+                setToaster({
+                    variant: 'success',
+                    message: 'Profile Image Updated Successfully'
+                })
+            } else {
+                setToaster({
+                    variant: 'danger',
+                    message: 'Failed to Change Profile Picture'
+                })
+            }
+        } catch (error) {
+            console.error(error)
+            setChangeImage({})
+            setToaster({
+                variant: 'danger',
+                message: 'Failed to Change Profile Picture'
+            })
+        } finally {
+            setIsLoading('')
         }
     }
 

@@ -6,7 +6,7 @@ import styles from './ModalDeleteProduct.module.scss'
 import { Dispatch, SetStateAction, useContext, useState } from 'react'
 import { Product } from '@/types/product.type'
 import productServices from '@/services/product'
-import { deleteFile } from '@/lib/firebase/service'
+import uploadService from '@/services/upload'
 import { ToasterContext } from '@/contexts/ToasterContext'
 
 type PropTypes = {
@@ -20,29 +20,42 @@ const ModalDeleteProduct = (props: PropTypes) => {
     const { deletedProduct, setDeletedProduct, setProductsData } = props
     const [isLoading, setIsLoading] = useState(false)
     const handleDelete = async () => {
-        const result = await productServices.deleteProduct(deletedProduct.id)
-        if (result.status === 200) {
-            setIsLoading(false)
-            deleteFile(
-                `/images/products/${deletedProduct.id}/${deletedProduct.image.split('%2F')[3].split('?')[0]}`,
-                async (status: boolean) => {
-                    if (status) {
-                        setToaster({
-                            variant: 'success',
-                            message: 'Product Deleted Successfully'
-                        })
-                        console.log('file deleted')
-                    }
-                }
+        setIsLoading(true)
+        try {
+            const result = await productServices.deleteProduct(
+                deletedProduct.id
             )
-            setDeletedProduct({})
-            const { data } = await productServices.getAllProducts()
-            setProductsData(data.data)
-        } else {
+            if (result.status === 200) {
+                try {
+                    await uploadService.deleteImage(
+                        'products',
+                        deletedProduct.id,
+                        deletedProduct.image
+                    )
+                } catch (err) {
+                    console.error('Failed to delete product image:', err)
+                }
+                setIsLoading(false)
+                setDeletedProduct({})
+                const { data } = await productServices.getAllProducts()
+                setProductsData(data.data)
+                setToaster({
+                    variant: 'success',
+                    message: 'Product Deleted Successfully'
+                })
+            } else {
+                setIsLoading(false)
+                setToaster({
+                    variant: 'danger',
+                    message: 'Product Failed to Delete'
+                })
+            }
+        } catch (error) {
+            console.error(error)
             setIsLoading(false)
             setToaster({
                 variant: 'danger',
-                message: 'Product Failed to Deleted'
+                message: 'Product Failed to Delete'
             })
         }
     }

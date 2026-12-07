@@ -16,7 +16,7 @@ import styles from './ModalUpdateProduct.module.scss'
 import { Product } from '@/types/product.type'
 import InputFile from '@/components/ui/InputFile'
 import productServices from '@/services/product'
-import { uploadFile } from '@/lib/firebase/service'
+import uploadService from '@/services/upload'
 import FallbackImage from '@/components/ui/FallbackImage'
 import { ToasterContext } from '@/contexts/ToasterContext'
 
@@ -38,55 +38,6 @@ const ModalUpdateProduct = (props: Proptypes) => {
         newStockCount[i][type] =
             type === 'qty' ? Number(e.target.value) : e.target.value
         setStockCount(newStockCount)
-    }
-
-    const uploadImage = (id: string, form: any) => {
-        const file = form.image.files[0]
-        const newName = 'main.' + file.name.split('.')[1]
-        if (file) {
-            uploadFile(
-                id,
-                file,
-                newName,
-                'products',
-                async (status: boolean, newImageURL: string) => {
-                    if (status) {
-                        const data = {
-                            image: newImageURL
-                        }
-                        const result = await productServices.updateProduct(
-                            id,
-                            data
-                        )
-                        if (result.status === 200) {
-                            setIsLoading(false)
-                            setUploadedImage(null)
-                            form.reset()
-                            setUpdatedProduct(false)
-                            const { data } =
-                                await productServices.getAllProducts()
-                            setProductsData(data.data)
-                            setToaster({
-                                variant: 'success',
-                                message: 'Successfully Updated Product'
-                            })
-                        } else {
-                            setIsLoading(false)
-                            setToaster({
-                                variant: 'danger',
-                                message: 'Failed to Update Product'
-                            })
-                        }
-                    } else {
-                        setIsLoading(false)
-                        setToaster({
-                            variant: 'danger',
-                            message: 'Unknown Error Occurred'
-                        })
-                    }
-                }
-            )
-        }
     }
 
     const updateProduct = async (
@@ -130,28 +81,34 @@ const ModalUpdateProduct = (props: Proptypes) => {
         event.preventDefault()
         setIsLoading(true)
         const form: any = event.target as HTMLFormElement
-        const file = form.image.files[0]
+        const file: File | undefined = form.image.files[0]
 
-        if (file) {
-            uploadFile(
-                updatedProduct.id,
-                file,
-                'main.' + file.name.split('.')[1],
-                'products',
-                async (status: boolean, newImageURL: string) => {
-                    if (status) {
-                        updateProduct(newImageURL, form)
-                    } else {
-                        setIsLoading(false)
-                        setToaster({
-                            variant: 'danger',
-                            message: 'Unknown Error Occurred'
-                        })
-                    }
+        try {
+            if (file) {
+                if (file.size >= 1048576) {
+                    setIsLoading(false)
+                    setToaster({
+                        variant: 'danger',
+                        message: 'Image size should not exceed 1MB'
+                    })
+                    return
                 }
-            )
-        } else {
-            updateProduct(updatedProduct.image, form)
+                const newImageURL = await uploadService.uploadImage(
+                    file,
+                    'products',
+                    updatedProduct.id
+                )
+                await updateProduct(newImageURL, form)
+            } else {
+                await updateProduct(updatedProduct.image, form)
+            }
+        } catch (error) {
+            console.error(error)
+            setIsLoading(false)
+            setToaster({
+                variant: 'danger',
+                message: 'Failed to Update Product'
+            })
         }
     }
 

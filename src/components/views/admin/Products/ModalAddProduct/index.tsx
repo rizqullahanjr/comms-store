@@ -16,7 +16,7 @@ import styles from './ModalAddProduct.module.scss'
 import { Product } from '@/types/product.type'
 import InputFile from '@/components/ui/InputFile'
 import productServices from '@/services/product'
-import { uploadFile } from '@/lib/firebase/service'
+import uploadService from '@/services/upload'
 import { ToasterContext } from '@/contexts/ToasterContext'
 
 type Proptypes = {
@@ -38,58 +38,9 @@ const ModalAddProduct = (props: Proptypes) => {
         setStockCount(newStockCount)
     }
 
-    const uploadImage = (id: string, form: any) => {
-        const file = form.image.files[0]
-        const newName = 'main.' + file.name.split('.')[1]
-        if (file) {
-            uploadFile(
-                id,
-                file,
-                newName,
-                'products',
-                async (status: boolean, newImageURL: string) => {
-                    if (status) {
-                        const data = {
-                            image: newImageURL
-                        }
-                        const result = await productServices.updateProduct(
-                            id,
-                            data
-                        )
-                        if (result.status === 200) {
-                            setIsLoading(false)
-                            setUploadedImage(null)
-                            form.reset()
-                            setModalAddProducts(false)
-                            const { data } =
-                                await productServices.getAllProducts()
-                            setProductsData(data.data)
-                            setToaster({
-                                variant: 'success',
-                                message: 'Successfully Added New Product'
-                            })
-                        } else {
-                            setIsLoading(false)
-                            setToaster({
-                                variant: 'danger',
-                                message: 'Failed to Add Product'
-                            })
-                        }
-                    } else {
-                        setIsLoading(false)
-                        setToaster({
-                            variant: 'danger',
-                            message: 'Unknown Error Occurred'
-                        })
-                    }
-                }
-            )
-        }
-    }
-
     const validateImageSize = (file: File) => {
         const maxSize = 1 * 1024 * 1024 // 1MB in bytes
-        if (file.size > maxSize) {
+        if (file.size >= maxSize) {
             setToaster({
                 variant: 'danger',
                 message: 'Image size should not exceed 1MB'
@@ -123,10 +74,46 @@ const ModalAddProduct = (props: Proptypes) => {
             image: null
         }
 
-        const result = await productServices.addProduct(data)
+        try {
+            const result = await productServices.addProduct(data)
+            if (result.status !== 200) {
+                throw new Error('Failed to add product')
+            }
 
-        if (result.status === 200) {
-            uploadImage(result.data.data.id, form)
+            const productId = result.data.data.id
+            if (file) {
+                const newImageURL = await uploadService.uploadImage(
+                    file,
+                    'products',
+                    productId
+                )
+                const updateResult = await productServices.updateProduct(
+                    productId,
+                    { image: newImageURL }
+                )
+                if (updateResult.status !== 200) {
+                    throw new Error('Failed to save product image')
+                }
+            }
+
+            setIsLoading(false)
+            setUploadedImage(null)
+            form.reset()
+            setModalAddProducts(false)
+            const { data: productsResponse } =
+                await productServices.getAllProducts()
+            setProductsData(productsResponse.data)
+            setToaster({
+                variant: 'success',
+                message: 'Successfully Added New Product'
+            })
+        } catch (error) {
+            console.error(error)
+            setIsLoading(false)
+            setToaster({
+                variant: 'danger',
+                message: 'Failed to Add Product'
+            })
         }
     }
 

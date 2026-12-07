@@ -9,9 +9,17 @@ import Head from 'next/head'
 import { useEffect, useState } from 'react'
 
 const CartPage = () => {
-    const session: any = useSession()
+    const { data: sessionData, status } = useSession()
     const [products, setProducts] = useState([])
     const [profile, setProfile] = useState(null)
+
+    const isAuthenticated =
+        status === 'authenticated' &&
+        Boolean((sessionData as any)?.accessToken)
+    const userId =
+        ((sessionData?.user as any)?.id as string | undefined) ||
+        ((sessionData?.user as any)?.email as string | undefined) ||
+        ''
 
     const getProfile = async () => {
         try {
@@ -38,10 +46,10 @@ const CartPage = () => {
     }, [])
 
     useEffect(() => {
-        if (session.data?.accessToken) {
+        if (isAuthenticated) {
             getProfile()
         }
-    }, [session])
+    }, [isAuthenticated, userId])
 
     return (
         <>
@@ -49,7 +57,11 @@ const CartPage = () => {
                 <title>Checkout | Comms Store</title>
             </Head>
 
-            <CheckoutView profile={profile} products={products} setProfile={setProfile}/>
+            <CheckoutView
+                profile={profile}
+                products={products}
+                setProfile={setProfile}
+            />
         </>
     )
 }

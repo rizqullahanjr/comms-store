@@ -1,49 +1,16 @@
 import { signIn, signOut, useSession } from 'next-auth/react'
 import styles from './Navbar.module.scss'
 import Link from 'next/link'
-import { useCallback, useEffect, useState } from 'react'
+import { useContext, useState } from 'react'
 import FallbackImage from '@/components/ui/FallbackImage'
 import { useRouter } from 'next/router'
-import userServices from '@/services/user'
+import { CartContext } from '@/contexts/CartContext'
 
 const Navbar = () => {
     const { data } = useSession()
+    const { cartCount } = useContext(CartContext)
     const [isDropdownOpen, setIsDropdownOpen] = useState(false)
-    const [cartCount, setCartCount] = useState(0)
     const { pathname } = useRouter()
-
-    const fetchCartCount = useCallback(async () => {
-        if (!data) {
-            setCartCount(0)
-            return
-        }
-        try {
-            const res = await userServices.getCart()
-            const carts = Array.isArray(res?.data?.data) ? res.data.data : []
-            const total = carts.reduce(
-                (sum: number, item: { qty?: number }) =>
-                    sum + (Number(item?.qty) || 0),
-                0
-            )
-            setCartCount(total)
-        } catch {
-            setCartCount(0)
-        }
-    }, [data])
-
-    useEffect(() => {
-        fetchCartCount()
-    }, [fetchCartCount])
-
-    useEffect(() => {
-        const handleCartUpdated = () => {
-            fetchCartCount()
-        }
-        window.addEventListener('cart-updated', handleCartUpdated)
-        return () => {
-            window.removeEventListener('cart-updated', handleCartUpdated)
-        }
-    }, [fetchCartCount])
 
     const toggleDropdown = () => {
         setIsDropdownOpen(!isDropdownOpen)

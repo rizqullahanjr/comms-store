@@ -18,6 +18,7 @@ import Modal from './Modal'
 import Script from 'next/script'
 import transactionService from '@/services/transaction'
 import { ToasterContext } from '@/contexts/ToasterContext'
+import { CartContext } from '@/contexts/CartContext'
 import { useRouter } from 'next/router'
 import {
     SHIPPING_OPTIONS,
@@ -42,6 +43,7 @@ type Proptypes = {
 const CheckoutView = (props: Proptypes) => {
     const { profile, products, setProfile } = props
     const { setToaster } = useContext(ToasterContext)
+    const { setCart } = useContext(CartContext)
     const router = useRouter()
 
     const [modalAddress, setModalAddress] = useState(false)
@@ -120,7 +122,7 @@ const CheckoutView = (props: Proptypes) => {
 
             const snapToken = data?.data?.token
             const orderId = data?.data?.order_id
-            window.dispatchEvent(new Event('cart-updated'))
+            setCart([])
 
             if (snapToken && window.snap) {
                 window.snap.pay(snapToken, {

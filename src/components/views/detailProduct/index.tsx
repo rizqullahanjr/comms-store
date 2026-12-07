@@ -14,12 +14,13 @@ import { ToasterContext } from '@/contexts/ToasterContext'
 type PropTypes = {
     product: Product | any
     cart: any
+    setCart?: (cart: any[]) => void
     productId: string | string[] | undefined
 }
 
 const DetailProductView = (props: PropTypes) => {
     const { setToaster } = useContext(ToasterContext)
-    const { product, cart, productId } = props
+    const { product, cart, setCart, productId } = props
     const { status }: any = useSession()
     const router = useRouter()
     const [selectedType, setSelectedType] = useState('')
@@ -100,8 +101,8 @@ const DetailProductView = (props: PropTypes) => {
             const result = await userServices.addToCart({ carts: newCart })
             if (result.status === 200) {
                 setLocalCart(newCart)
+                setCart?.(newCart)
                 setSelectedType('')
-                window.dispatchEvent(new Event('cart-updated'))
                 setToaster({
                     variant: 'success',
                     message: 'Product Added to Cart'

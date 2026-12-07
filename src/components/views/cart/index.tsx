@@ -57,7 +57,6 @@ const CartView = (props: Proptypes) => {
         setCart(updatedCart)
         try {
             await userServices.updateCart({ carts: updatedCart })
-            window.dispatchEvent(new Event('cart-updated'))
             if (successMessage) {
                 setToaster({
                     variant: 'success',

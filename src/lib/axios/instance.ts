@@ -9,6 +9,41 @@ const headers = {
     Expires: 0
 }
 
+let cachedAccessToken: string | null = null
+let tokenInitialized = false
+let inflightSessionPromise: Promise<string | null> | null = null
+
+export function setAuthToken(token: string | null) {
+    cachedAccessToken = token
+    tokenInitialized = true
+}
+
+async function resolveAccessToken(): Promise<string | null> {
+    if (cachedAccessToken) {
+        return cachedAccessToken
+    }
+
+    if (tokenInitialized && !cachedAccessToken) {
+        return null
+    }
+
+    if (!inflightSessionPromise) {
+        inflightSessionPromise = getSession({ broadcast: false })
+            .then((session: any) => {
+                const token = session?.accessToken ?? null
+                cachedAccessToken = token
+                tokenInitialized = true
+                return token
+            })
+            .catch(() => null)
+            .finally(() => {
+                inflightSessionPromise = null
+            })
+    }
+
+    return inflightSessionPromise
+}
+
 const instance = axios.create({
     baseURL: process.env.NEXT_PUBLIC_API_URL,
     headers,
@@ -17,10 +52,9 @@ const instance = axios.create({
 
 instance.interceptors.request.use(
     async request => {
-        const session: any = await getSession()
-        if (!session) return request
-        const token = `Bearer ${session.accessToken}`
-        request.headers.Authorization = token
+        const accessToken = await resolveAccessToken()
+        if (!accessToken) return request
+        request.headers.Authorization = `Bearer ${accessToken}`
         return request
     },
     error => Promise.reject(error)

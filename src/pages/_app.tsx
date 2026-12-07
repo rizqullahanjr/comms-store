@@ -1,4 +1,5 @@
 import AppShell from '@/components/fragments/AppShell'
+import { CartProvider } from '@/contexts/CartContext'
 import { ToasterProvider } from '@/contexts/ToasterContext'
 import '@/styles/globals.css'
 import { SessionProvider } from 'next-auth/react'
@@ -9,11 +10,13 @@ export default function App({
     pageProps: { session, ...pageProps }
 }: AppProps) {
     return (
-        <SessionProvider session={session}>
+        <SessionProvider session={session} refetchOnWindowFocus={false}>
             <ToasterProvider>
-                <AppShell>
-                    <Component {...pageProps} />
-                </AppShell>
+                <CartProvider>
+                    <AppShell>
+                        <Component {...pageProps} />
+                    </AppShell>
+                </CartProvider>
             </ToasterProvider>
         </SessionProvider>
     )

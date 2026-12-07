@@ -1,27 +1,14 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-empty-object-type */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import CartView from '@/components/views/cart'
+import { CartContext } from '@/contexts/CartContext'
 import productServices from '@/services/product'
-import userServices from '@/services/user'
-import { useSession } from 'next-auth/react'
 import Head from 'next/head'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 
 const CartPage = () => {
-    const session: any = useSession()
+    const { cart, setCart } = useContext(CartContext)
     const [products, setProducts] = useState([])
-    const [cart, setCart] = useState([])
-
-    const getCart = async () => {
-        try {
-            const { data } = await userServices.getCart()
-            setCart(data?.data ?? [])
-        } catch (error) {
-            console.error('Failed to load cart:', error)
-            setCart([])
-        }
-    }
 
     const getAllProducts = async () => {
         try {
@@ -36,12 +23,6 @@ const CartPage = () => {
     useEffect(() => {
         getAllProducts()
     }, [])
-
-    useEffect(() => {
-        if (session.data?.accessToken) {
-            getCart()
-        }
-    }, [session])
 
     return (
         <>

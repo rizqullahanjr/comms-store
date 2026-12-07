@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken'
 import { compare } from 'bcryptjs'
 
 import { signIn, signInWithGoogle } from '@/services/auth/services'
+import { retrieveDataById } from '@/lib/firebase/service'
 import { IUsers } from '@/types/database'
 
 const authOptions: NextAuthOptions = {
@@ -55,7 +56,7 @@ const authOptions: NextAuthOptions = {
         signIn: '/auth/login'
     },
     callbacks: {
-        async jwt({ token, account, user }) {
+        async jwt({ token, account, user, trigger, session }) {
             if (account?.provider === 'credentials') {
                 token.id = user.id
                 token.fullname = user.name
@@ -82,10 +83,52 @@ const authOptions: NextAuthOptions = {
                 }
             }
 
+            if (trigger === 'update' && session) {
+                if (typeof session.image === 'string') {
+                    token.image = session.image
+                }
+                if (typeof session.fullname === 'string') {
+                    token.fullname = session.fullname
+                    token.name = session.fullname
+                }
+                if (typeof session.name === 'string') {
+                    token.name = session.name
+                }
+                if (typeof session.phone === 'string') {
+                    token.phone = session.phone
+                }
+            }
+
             return token
         },
 
         async session({ session, token }) {
+            if (token.id) {
+                try {
+                    const latestUser = (await retrieveDataById(
+                        'users',
+                        token.id as string
+                    )) as Partial<IUsers> | undefined
+                    if (latestUser) {
+                        if (typeof latestUser.image === 'string') {
+                            token.image = latestUser.image
+                        }
+                        if (typeof latestUser.fullname === 'string') {
+                            token.fullname = latestUser.fullname
+                            token.name = latestUser.fullname
+                        }
+                        if (typeof latestUser.phone === 'string') {
+                            token.phone = latestUser.phone
+                        }
+                        if (typeof latestUser.role === 'string') {
+                            token.role = latestUser.role
+                        }
+                    }
+                } catch (error) {
+                    console.error('NextAuth session sync error:', error)
+                }
+            }
+
             if ('id' in token) {
                 session.user.id = token.id as string
             }

@@ -66,7 +66,7 @@ const Navbar = () => {
                                     alt='Profile'
                                     width={40}
                                     height={40}
-                                    className={styles.navbar__profile__image}
+                                    className={styles.navbar__profile__img}
                                 />
                             </div>
                             <i

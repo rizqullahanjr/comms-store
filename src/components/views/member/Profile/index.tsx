@@ -18,9 +18,11 @@ import {
 import userServices from '@/services/user'
 import { User } from '@/types/user.type'
 import { ToasterContext } from '@/contexts/ToasterContext'
+import { useSession } from 'next-auth/react'
 
 const ProfileMemberView = () => {
     const { setToaster } = useContext(ToasterContext)
+    const { update } = useSession()
     const [profile, setProfile] = useState<User | any>({})
     const [changeImage, setChangeImage] = useState<File | any>({})
     const [isLoading, setIsLoading] = useState('')
@@ -50,6 +52,10 @@ const ProfileMemberView = () => {
                 setIsLoading('')
                 setProfile({
                     ...profile,
+                    fullname: data.fullname,
+                    phone: data.phone
+                })
+                await update({
                     fullname: data.fullname,
                     phone: data.phone
                 })
@@ -103,6 +109,7 @@ const ProfileMemberView = () => {
                     ...profile,
                     image: newImageURL
                 })
+                await update({ image: newImageURL })
                 setChangeImage({})
                 form.reset()
                 setToaster({

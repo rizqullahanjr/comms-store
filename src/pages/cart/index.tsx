@@ -14,13 +14,23 @@ const CartPage = () => {
     const [cart, setCart] = useState([])
 
     const getCart = async () => {
-        const { data } = await userServices.getCart()
-        setCart(data.data)
+        try {
+            const { data } = await userServices.getCart()
+            setCart(data?.data ?? [])
+        } catch (error) {
+            console.error('Failed to load cart:', error)
+            setCart([])
+        }
     }
 
     const getAllProducts = async () => {
-        const { data } = await productServices.getAllProducts()
-        setProducts(data.data)
+        try {
+            const { data } = await productServices.getAllProducts()
+            setProducts(data?.data ?? [])
+        } catch (error) {
+            console.error('Failed to load products:', error)
+            setProducts([])
+        }
     }
 
     useEffect(() => {

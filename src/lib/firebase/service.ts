@@ -71,7 +71,8 @@ export async function addData(
         .then(res => {
             callback(true, res)
         })
-        .catch(() => {
+        .catch(error => {
+            console.error(`Firestore addData (${collectionName}) error:`, error)
             callback(false)
         })
 }
@@ -87,7 +88,8 @@ export async function updateData(
         .then(() => {
             callback(true)
         })
-        .catch(() => {
+        .catch(error => {
+            console.error(`Firestore updateData (${collectionName}/${id}) error:`, error)
             callback(false)
         })
 }
@@ -102,7 +104,8 @@ export async function deleteData(
         .then(() => {
             callback(true)
         })
-        .catch(() => {
+        .catch(error => {
+            console.error(`Firestore deleteData (${collectionName}/${id}) error:`, error)
             callback(false)
         })
 }

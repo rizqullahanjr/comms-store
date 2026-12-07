@@ -1,5 +1,5 @@
 import styles from './Card.module.scss'
-import Image from 'next/image'
+import FallbackImage from '@/components/ui/FallbackImage'
 import convertIDR from '@/utils/currency'
 import { Product } from '@/types/product.type'
 
@@ -11,8 +11,8 @@ const Card = (props: PropTypes) => {
     const { product } = props
     return (
         <div className={styles.card}>
-            <Image
-                src={product.image ?? "/default-product.png"}
+            <FallbackImage
+                src={product.image ?? '/default-product.png'}
                 alt={product.name}
                 width={200}
                 height={200}

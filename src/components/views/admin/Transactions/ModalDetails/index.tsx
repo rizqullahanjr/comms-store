@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useRef } from 'react'
 import styles from './Modal.module.scss'
-import Image from 'next/image'
+import FallbackImage from '@/components/ui/FallbackImage'
 import convertIDR from '@/utils/currency'
 
 type PropTypes = {
@@ -34,7 +34,7 @@ const ModalDetails = (props: PropTypes) => {
                             key={v.id}
                             className={styles.modal__main__order__list}
                         >
-                            <Image
+                            <FallbackImage
                                 src={v.image ?? '/default-product.png'}
                                 alt={v.name}
                                 height={120}

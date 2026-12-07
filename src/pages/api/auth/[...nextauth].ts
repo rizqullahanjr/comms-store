@@ -3,7 +3,7 @@ import CredentialsProvider from 'next-auth/providers/credentials'
 import GoogleProvider from 'next-auth/providers/google'
 
 import jwt from 'jsonwebtoken'
-import { compare } from 'bcrypt'
+import { compare } from 'bcryptjs'
 
 import { signIn, signInWithGoogle } from '@/services/auth/services'
 import { IUsers } from '@/types/database'
@@ -19,21 +19,26 @@ const authOptions: NextAuthOptions = {
                 password: { label: 'Password', type: 'password' }
             },
             async authorize(credentials) {
-                const { email, password } = credentials as {
-                    email: string
-                    password: string
-                }
-                const user = await signIn(email)
-                if (user) {
-                    const passwordConfirm = await compare(
-                        password,
-                        user.password ?? ''
-                    )
-                    if (passwordConfirm) {
-                        return user
+                try {
+                    const { email, password } = credentials as {
+                        email: string
+                        password: string
                     }
-                    return null
-                } else {
+                    const user = await signIn(email)
+                    if (user) {
+                        const passwordConfirm = await compare(
+                            password,
+                            user.password ?? ''
+                        )
+                        if (passwordConfirm) {
+                            return user
+                        }
+                        return null
+                    } else {
+                        return null
+                    }
+                } catch (error) {
+                    console.error('NextAuth authorize error:', error)
                     return null
                 }
             }
@@ -61,14 +66,20 @@ const authOptions: NextAuthOptions = {
             }
 
             if (account?.provider == 'google') {
-                await signInWithGoogle(user, (data: IUsers) => {
-                    token.id = data?.id
-                    token.fullname = data?.fullname
-                    token.email = data?.email
-                    token.image = data?.image
-                    token.phone = data?.phone
-                    token.role = data?.role
-                })
+                try {
+                    await signInWithGoogle(user, (data: IUsers | null) => {
+                        if (data) {
+                            token.id = data?.id
+                            token.fullname = data?.fullname
+                            token.email = data?.email
+                            token.image = data?.image
+                            token.phone = data?.phone
+                            token.role = data?.role
+                        }
+                    })
+                } catch (error) {
+                    console.error('NextAuth Google sign-in error:', error)
+                }
             }
 
             return token

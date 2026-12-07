@@ -9,10 +9,14 @@ const TransactionsPage = () => {
     const { query, isReady } = useRouter()
 
     const getTransaction = async () => {
-        const { data } = await transactionService.getTransaction(
-            query.order_id as string
-        )
-        console.log(data)
+        try {
+            const { data } = await transactionService.getTransaction(
+                query.order_id as string
+            )
+            console.log(data)
+        } catch (error) {
+            console.error('Failed to load transaction:', error)
+        }
     }
     useEffect(() => {
         if (isReady) {

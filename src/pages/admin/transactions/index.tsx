@@ -7,9 +7,14 @@ const AdminTransactionsPage = () => {
     const [transactions, setTransactions] = useState([])
 
     const getAllTransactions = async () => {
-        const { data } = await userServices.getAllTransactions()
+        try {
+            const { data } = await userServices.getAllTransactions()
 
-        setTransactions(data.data)
+            setTransactions(data?.data ?? [])
+        } catch (error) {
+            console.error('Failed to load transactions:', error)
+            setTransactions([])
+        }
     }
 
     useEffect(() => {

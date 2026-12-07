@@ -17,17 +17,29 @@ const DetailProductPage = () => {
     const [cart, setCart] = useState([])
 
     const getDetailProduct = async (id: string) => {
-        const { data } = await productServices.getDetailProduct(id)
-        setProduct(data.data)
+        try {
+            const { data } = await productServices.getDetailProduct(id)
+            setProduct(data?.data ?? {})
+        } catch (error) {
+            console.error('Failed to load product detail:', error)
+            setProduct({})
+        }
     }
 
     const getCart = async () => {
-        const { data } = await userServices.getCart()
-        setCart(data.data)
+        try {
+            const { data } = await userServices.getCart()
+            setCart(data?.data ?? [])
+        } catch (error) {
+            console.error('Failed to load cart:', error)
+            setCart([])
+        }
     }
 
     useEffect(() => {
-        getDetailProduct(id as string)
+        if (id) {
+            getDetailProduct(id as string)
+        }
     }, [id])
 
     useEffect(() => {

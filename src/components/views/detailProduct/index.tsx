@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-empty-object-type */
 import { Product } from '@/types/product.type'
 import styles from './detailProduct.module.scss'
-import Image from 'next/image'
+import FallbackImage from '@/components/ui/FallbackImage'
 import convertIDR from '@/utils/currency'
 import Button from '@/components/ui/Button'
 import { useSession } from 'next-auth/react'
@@ -75,12 +75,12 @@ const DetailProductView = (props: PropTypes) => {
         <div className={styles.detail}>
             <div className={styles.detail__main}>
                 <div className={styles.detail__main__left}>
-                    <Image
+                    <FallbackImage
                         className={styles.detail__main__left__image}
                         src={product?.image || '/default-product.png'}
                         width={500}
                         height={500}
-                        alt={product?.name}
+                        alt={product?.name || 'Product image'}
                     />
                 </div>
                 <div className={styles.detail__main__right}>

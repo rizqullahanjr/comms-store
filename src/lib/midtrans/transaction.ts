@@ -3,17 +3,23 @@
 import snap from './init'
 
 const createTransaction = async (params: any, callback: Function) => {
-    snap.createTransaction(params).then(
-        (transaction: { token: string; redirect_url: string }) => {
-            return callback(transaction)
-        }
-    )
+    try {
+        const transaction = await snap.createTransaction(params)
+        return callback(transaction)
+    } catch (error) {
+        console.error('Midtrans createTransaction error:', error)
+        return callback(null, error)
+    }
 }
 
 const getTransaction = async (order_id: string, callback: Function) => {
-    snap.transaction.status(order_id).then((res: any) => {
+    try {
+        const res = await snap.transaction.status(order_id)
         return callback(res)
-    })
+    } catch (error) {
+        console.error('Midtrans getTransaction error:', error)
+        return callback(null, error)
+    }
 }
 
 export { createTransaction, getTransaction }

@@ -5,7 +5,7 @@ import MemberLayout from '@/components/layouts/MemberLayout'
 import styles from './Profile.module.scss'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
-import Image from 'next/image'
+import FallbackImage from '@/components/ui/FallbackImage'
 import { uploadFile } from '@/lib/firebase/service'
 import {
     Dispatch,
@@ -162,11 +162,12 @@ const ProfileMemberView = () => {
                             Profile Image
                         </h2>
                         {profile.image ? (
-                            <Image
+                            <FallbackImage
                                 className={
                                     styles.profile__main__row__avatar__image
                                 }
                                 src={profile.image}
+                                fallbackSrc='/default-profile.svg'
                                 alt='avatar'
                                 width={200}
                                 height={200}

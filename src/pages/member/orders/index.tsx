@@ -6,8 +6,13 @@ const OrdersMemberPage = () => {
     const [users, setUsers] = useState([])
 
     const getUsers = async () => {
-        const { data } = await userServices.getProfile()
-        setUsers(data.data)
+        try {
+            const { data } = await userServices.getProfile()
+            setUsers(data?.data ?? [])
+        } catch (error) {
+            console.error('Failed to load orders:', error)
+            setUsers([])
+        }
     }
 
     useEffect(() => {

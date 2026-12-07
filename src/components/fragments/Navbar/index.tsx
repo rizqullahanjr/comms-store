@@ -2,7 +2,7 @@ import { signIn, signOut, useSession } from 'next-auth/react'
 import styles from './Navbar.module.scss'
 import Link from 'next/link'
 import { useState } from 'react'
-import Image from 'next/image'
+import FallbackImage from '@/components/ui/FallbackImage'
 import { useRouter } from 'next/router'
 
 const Navbar = () => {
@@ -42,8 +42,11 @@ const Navbar = () => {
                         onClick={toggleDropdown}
                     >
                         <div className={styles.navbar__profile__image}>
-                            <Image
-                                src={data.user?.image || '/default-profile.png'}
+                            <FallbackImage
+                                src={
+                                    data.user?.image || '/default-profile.svg'
+                                }
+                                fallbackSrc='/default-profile.svg'
                                 alt='Profile'
                                 width={40}
                                 height={40}

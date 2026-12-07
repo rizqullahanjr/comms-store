@@ -4,7 +4,7 @@
 /* eslint-disable @typescript-eslint/no-empty-object-type */
 import { Product } from '@/types/product.type'
 import styles from './Checkout.module.scss'
-import Image from 'next/image'
+import FallbackImage from '@/components/ui/FallbackImage'
 import convertIDR from '@/utils/currency'
 import { Dispatch, Fragment, SetStateAction, useEffect, useState } from 'react'
 import Button from '@/components/ui/Button'
@@ -167,7 +167,7 @@ const CheckoutView = (props: Proptypes) => {
                                                     styles.checkout__main__list__item__image
                                                 }
                                             >
-                                                <Image
+                                                <FallbackImage
                                                     src={
                                                         product?.image ??
                                                         '/default-product.png'

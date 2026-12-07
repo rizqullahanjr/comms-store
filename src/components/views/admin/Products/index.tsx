@@ -12,7 +12,7 @@ import {
 } from 'react'
 import Button from '@/components/ui/Button'
 import { Product } from '@/types/product.type'
-import Image from 'next/image'
+import FallbackImage from '@/components/ui/FallbackImage'
 import convertIDR from '@/utils/currency'
 import ModalAddProduct from './ModalAddProduct'
 import ModalUpdateProduct from './ModalUpdateProduct'
@@ -82,7 +82,7 @@ const ProductsAdminView = (props: PropTypes) => {
                                                         product.stock.length
                                                     }
                                                 >
-                                                    <Image
+                                                    <FallbackImage
                                                         src={
                                                             product.image ??
                                                             '/default-product.png'

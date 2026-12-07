@@ -10,22 +10,27 @@ export default async function handler(
 ) {
     if (req.method === 'GET') {
         verify(req, res, true, async () => {
-            const users = await retrieveData('users')
-            const data: any[] = []
+            try {
+                const users = await retrieveData('users')
+                const data: any[] = []
 
-            users.forEach((user: any) =>
-                user.transactions?.map((transaction: any) => {
-                    data.push({
-                        ...transaction,
-                        user: {
-                            fullname: user.fullname,
-                            image: user.image
-                        }
+                users.forEach((user: any) =>
+                    user.transactions?.map((transaction: any) => {
+                        data.push({
+                            ...transaction,
+                            user: {
+                                fullname: user.fullname,
+                                image: user.image
+                            }
+                        })
                     })
-                })
-            )
+                )
 
-            response(res, true, 200, 'success', data)
+                response(res, true, 200, 'success', data)
+            } catch (error) {
+                console.error('GET /api/user/transaction error:', error)
+                response(res, false, 500, 'Internal Server Error', [])
+            }
         })
     } else {
         response(res, false, 405, 'Method Not Allowed')

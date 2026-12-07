@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { addData, retrieveDataByField } from '@/lib/firebase/service'
 import { IUsers } from '@/types/database'
-import bcrypt from 'bcrypt'
+import bcrypt from 'bcryptjs'
 import { User } from 'next-auth'
 
 /* eslint-disable @typescript-eslint/no-unsafe-function-type */
@@ -68,10 +68,11 @@ export async function signInWithGoogle(data: User, callback: Function) {
     }
 
     await addData('users', userData, (status: boolean, res: any) => {
-        userData.id = res.path.replace('users/', '')
-        if (status) {
+        if (status && res?.path) {
+            userData.id = res.path.replace('users/', '')
             return callback(userData)
         }
+        return callback(null)
     })
 }
 
@@ -99,9 +100,11 @@ export async function loginWithGoogle(
         data.password = ``
         data.carts = []
         await addData('users', data, (status: boolean, res: any) => {
-            data.id = res.path.replace('users/', '')
-            if (status) {
+            if (status && res?.path) {
+                data.id = res.path.replace('users/', '')
                 callback(data)
+            } else {
+                callback(null)
             }
         })
     }

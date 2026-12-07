@@ -6,8 +6,13 @@ import { useEffect, useState } from 'react'
 const ProductsPage = () => {
     const [products, setProducts] = useState([])
     const getAllProducts = async () => {
-        const { data } = await productServices.getAllProducts()
-        setProducts(data.data)
+        try {
+            const { data } = await productServices.getAllProducts()
+            setProducts(data?.data ?? [])
+        } catch (error) {
+            console.error('Failed to load products:', error)
+            setProducts([])
+        }
     }
     useEffect(() => {
         getAllProducts()

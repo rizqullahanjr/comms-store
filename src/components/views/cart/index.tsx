@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-empty-object-type */
 import { Product } from '@/types/product.type'
 import styles from './Cart.module.scss'
-import Image from 'next/image'
+import FallbackImage from '@/components/ui/FallbackImage'
 import convertIDR from '@/utils/currency'
 import Select from '@/components/ui/Select'
 import Input from '@/components/ui/Input'
@@ -126,7 +126,7 @@ const CartView = (props: Proptypes) => {
                                                 styles.cart__main__list__item__image
                                             }
                                         >
-                                            <Image
+                                            <FallbackImage
                                                 src={
                                                     product?.image ??
                                                     '/default-product.png'

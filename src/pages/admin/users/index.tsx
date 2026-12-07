@@ -8,8 +8,13 @@ const AdminUsersPage = () => {
 
     useEffect(() => {
         const getAllUsers = async () => {
-            const { data } = await userServices.getAllUsers()
-            setUsers(data.data)
+            try {
+                const { data } = await userServices.getAllUsers()
+                setUsers(data?.data ?? [])
+            } catch (error) {
+                console.error('Failed to load users:', error)
+                setUsers([])
+            }
         }
         getAllUsers()
     }, [])

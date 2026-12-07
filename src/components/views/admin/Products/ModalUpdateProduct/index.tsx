@@ -17,7 +17,7 @@ import { Product } from '@/types/product.type'
 import InputFile from '@/components/ui/InputFile'
 import productServices from '@/services/product'
 import { uploadFile } from '@/lib/firebase/service'
-import Image from 'next/image'
+import FallbackImage from '@/components/ui/FallbackImage'
 import { ToasterContext } from '@/contexts/ToasterContext'
 
 type Proptypes = {
@@ -202,7 +202,7 @@ const ModalUpdateProduct = (props: Proptypes) => {
                 />
                 <label htmlFor='image'>Image</label>
                 <div className={styles.form__image}>
-                    <Image
+                    <FallbackImage
                         width={200}
                         height={200}
                         src={

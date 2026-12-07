@@ -9,6 +9,7 @@ import { verify } from '@/utils/verifyToken'
 
 const VALID_COLLECTIONS = new Set<CloudinaryCollection>(['products', 'users'])
 const VALID_ID_REGEX = /^[a-zA-Z0-9_-]+$/
+const VALID_ASSET_NAME_REGEX = /^[a-zA-Z0-9_-]{1,40}$/
 const VALID_IMAGE_DATA_URL_REGEX =
     /^data:image\/(png|jpe?g|webp|gif|avif);base64,([A-Za-z0-9+/=]+)$/i
 const MAX_IMAGE_BYTES = 1048576 // 1MB
@@ -43,7 +44,7 @@ export default async function handler(
             false,
             async (decoded: { id?: string; role?: string }) => {
                 try {
-                    const { file, collection, id } = req.body ?? {}
+                    const { file, collection, id, assetName } = req.body ?? {}
 
                     if (
                         !VALID_COLLECTIONS.has(collection) ||
@@ -51,6 +52,14 @@ export default async function handler(
                         !VALID_ID_REGEX.test(id)
                     ) {
                         return response(res, false, 400, 'Invalid target')
+                    }
+
+                    if (
+                        assetName !== undefined &&
+                        (typeof assetName !== 'string' ||
+                            !VALID_ASSET_NAME_REGEX.test(assetName))
+                    ) {
+                        return response(res, false, 400, 'Invalid asset name')
                     }
 
                     if (!isAuthorizedForCollection(decoded, collection, id)) {
@@ -84,7 +93,8 @@ export default async function handler(
                     const url = await uploadImageToCloudinary(
                         file,
                         collection,
-                        id
+                        id,
+                        assetName
                     )
                     return response(res, true, 200, 'success', { url })
                 } catch (error) {

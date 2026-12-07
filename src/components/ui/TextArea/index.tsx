@@ -6,6 +6,7 @@ type PropTypes = {
     name: string
     placeholder?: string
     defaultValue?: string | number
+    value?: string | number
     disabled?: boolean
     onChange?: (e: any) => void
     className?: string
@@ -19,6 +20,7 @@ const TextArea = (props: PropTypes) => {
         name,
         placeholder,
         defaultValue,
+        value,
         disabled,
         onChange,
         className,
@@ -26,14 +28,14 @@ const TextArea = (props: PropTypes) => {
         minLength
     } = props
     return (
-        <div className={`${styles.container} ${className}`}>
+        <div className={`${styles.container} ${className || ''}`}>
             {label && <label htmlFor={name}>{label} </label>}
             <textarea
                 name={name}
                 id={name}
                 placeholder={placeholder}
                 className={styles.container__input}
-                defaultValue={defaultValue}
+                {...(value !== undefined ? { value } : { defaultValue })}
                 disabled={disabled}
                 onChange={onChange}
                 required={required}

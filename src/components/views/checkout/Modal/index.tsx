@@ -138,48 +138,42 @@ const Modal = (props: PropTypes) => {
                 <h2>Change Address</h2>
                 <div className={styles.modal__main__address}>
                     {profile?.address?.map((v: any, i: number) => (
-                        <>
+                        <div
+                            className={`${styles.modal__main__address__area} ${selectedAddress == i && styles.modal__main__address__area__active}`}
+                            key={`${v.recipient}-${i}`}
+                        >
                             <div
-                                className={`${styles.modal__main__address__area} ${selectedAddress == i && styles.modal__main__address__area__active}`}
-                                key={i.toString()}
+                                className={styles.modal__main__address__group}
+                                onClick={() => {
+                                    setSelectedAddress(i)
+                                    setModalAddress(false)
+                                }}
                             >
+                                <h4
+                                    className={
+                                        styles.modal__main__address__title
+                                    }
+                                >
+                                    {v.recipient} - {v.phone}
+                                </h4>
                                 <div
                                     className={
-                                        styles.modal__main__address__group
+                                        styles.modal__main__address__selected
                                     }
-                                    onClick={() => {
-                                        setSelectedAddress(i)
-                                        setModalAddress(false)
-                                    }}
                                 >
-                                    <h4
-                                        className={
-                                            styles.modal__main__address__title
-                                        }
-                                    >
-                                        {v.recipient} - {v.phone}
+                                    <h4>
+                                        {v.addressline} ({v.note})
                                     </h4>
-                                    <div
-                                        className={
-                                            styles.modal__main__address__selected
-                                        }
-                                    >
-                                        <h4>
-                                            {v.addressline} ({v.note})
-                                        </h4>
-                                    </div>
                                 </div>
-                                <Button
-                                    className={
-                                        styles.modal__main__address__button
-                                    }
-                                    type='button'
-                                    onClick={() => removeAddress(i)}
-                                >
-                                    <i className='bx bx-trash'></i>
-                                </Button>
                             </div>
-                        </>
+                            <Button
+                                className={styles.modal__main__address__button}
+                                type='button'
+                                onClick={() => removeAddress(i)}
+                            >
+                                <i className='bx bx-trash'></i>
+                            </Button>
+                        </div>
                     ))}
                     <Button
                         className={styles.modal__main__address__new}

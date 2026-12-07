@@ -7,11 +7,15 @@ type PropTypes = {
     type: string
     placeholder?: string
     defaultValue?: string | number
+    value?: string | number
     disabled?: boolean
     onChange?: (e: any) => void
     className?: string
     required?: boolean
     minLength?: number
+    min?: number
+    max?: number
+    step?: number
 }
 
 const Input = (props: PropTypes) => {
@@ -21,14 +25,18 @@ const Input = (props: PropTypes) => {
         type,
         placeholder,
         defaultValue,
+        value,
         disabled,
         onChange,
         className,
         required,
-        minLength
+        minLength,
+        min,
+        max,
+        step
     } = props
     return (
-        <div className={`${styles.container} ${className}`}>
+        <div className={`${styles.container} ${className || ''}`}>
             {label && <label htmlFor={name}>{label} </label>}
             <input
                 name={name}
@@ -36,11 +44,14 @@ const Input = (props: PropTypes) => {
                 type={type}
                 placeholder={placeholder}
                 className={styles.container__input}
-                defaultValue={defaultValue}
+                {...(value !== undefined ? { value } : { defaultValue })}
                 disabled={disabled}
                 onChange={onChange}
                 required={required}
                 minLength={minLength}
+                min={min}
+                max={max}
+                step={step}
             />
         </div>
     )

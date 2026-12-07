@@ -10,6 +10,7 @@ export type Product = {
     availability: string
     status: boolean
     image: string
+    gallery?: string[]
     updated_at: Date
     created_at: Date
     price: number

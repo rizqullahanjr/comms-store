@@ -7,7 +7,7 @@ import convertIDR from '@/utils/currency'
 import Button from '@/components/ui/Button'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/router'
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import userServices from '@/services/user'
 import { ToasterContext } from '@/contexts/ToasterContext'
 
@@ -23,51 +23,96 @@ const DetailProductView = (props: PropTypes) => {
     const { status }: any = useSession()
     const router = useRouter()
     const [selectedType, setSelectedType] = useState('')
+    const [activeImage, setActiveImage] = useState<string>('')
+    const [localCart, setLocalCart] = useState<any[]>(cart || [])
+
+    useEffect(() => {
+        setLocalCart(Array.isArray(cart) ? cart : [])
+    }, [cart])
+
+    const allImages = useMemo(() => {
+        const list = [
+            product?.image,
+            ...(Array.isArray(product?.gallery) ? product.gallery : [])
+        ].filter((img): img is string => Boolean(img))
+        return Array.from(new Set(list))
+    }, [product?.image, product?.gallery])
+
+    useEffect(() => {
+        setActiveImage(allImages[0] || '/default-product.png')
+    }, [allImages])
+
+    const isServiceProduct = useMemo(() => {
+        const cat = (product?.category || '').trim().toLowerCase()
+        return cat === 'services' || cat === 'service'
+    }, [product?.category])
 
     const handleAddToCart = async () => {
-        if (selectedType !== '') {
-            let newCart = []
-            if (
-                cart.filter(
-                    (item: any) =>
-                        item.id === productId && item.type === selectedType
-                ).length > 0
-            ) {
-                newCart = cart.map((item: any) => {
-                    if (item.id === productId && item.type === selectedType) {
-                        item.qty += 1
-                    }
-                    return item
-                })
-            } else {
-                newCart = [
-                    ...cart,
-                    {
-                        id: productId,
-                        name: product.name,
-                        image: product?.image || '/default-product.png',
-                        type: selectedType,
-                        qty: 1,
-                        price: product.price
-                    }
-                ]
-            }
-            try {
-                const result = await userServices.addToCart({ carts: newCart })
-                if (result.status === 200) {
-                    setSelectedType('')
-                    setToaster({
-                        variant: 'success',
-                        message: 'Product Added to Cart'
-                    })
+        if (selectedType === '') {
+            setToaster({
+                variant: 'danger',
+                message: 'Please select a variant first'
+            })
+            return
+        }
+
+        const variantStock = (product?.stock || []).find(
+            (s: { type: string; qty: number }) => s.type === selectedType
+        )
+        const maxStock = Number(variantStock?.qty || 0)
+
+        const existingItem = localCart.find(
+            (item: any) =>
+                item.id === productId && item.type === selectedType
+        )
+        const nextQty = existingItem ? Number(existingItem.qty) + 1 : 1
+
+        if (nextQty > maxStock) {
+            setToaster({
+                variant: 'danger',
+                message: `Maximum stock reached (${maxStock} available)`
+            })
+            return
+        }
+
+        let newCart = []
+        if (existingItem) {
+            newCart = localCart.map((item: any) =>
+                item.id === productId && item.type === selectedType
+                    ? { ...item, qty: nextQty }
+                    : item
+            )
+        } else {
+            newCart = [
+                ...localCart,
+                {
+                    id: productId,
+                    name: product.name,
+                    image: product?.image || '/default-product.png',
+                    type: selectedType,
+                    qty: 1,
+                    price: product.price
                 }
-            } catch (error) {
-                console.log(error)
+            ]
+        }
+
+        try {
+            const result = await userServices.addToCart({ carts: newCart })
+            if (result.status === 200) {
+                setLocalCart(newCart)
+                setSelectedType('')
+                window.dispatchEvent(new Event('cart-updated'))
                 setToaster({
-                    variant: 'danger',
-                    message: 'Failed to Add to Cart'
+                    variant: 'success',
+                    message: 'Product Added to Cart'
                 })
             }
+        } catch (error) {
+            console.log(error)
+            setToaster({
+                variant: 'danger',
+                message: 'Failed to Add to Cart'
+            })
         }
     }
 
@@ -77,11 +122,34 @@ const DetailProductView = (props: PropTypes) => {
                 <div className={styles.detail__main__left}>
                     <FallbackImage
                         className={styles.detail__main__left__image}
-                        src={product?.image || '/default-product.png'}
+                        src={activeImage || '/default-product.png'}
                         width={500}
                         height={500}
                         alt={product?.name || 'Product image'}
                     />
+                    {allImages.length > 1 && (
+                        <div className={styles.detail__main__left__thumbs}>
+                            {allImages.map((imgUrl, idx) => (
+                                <button
+                                    key={`${imgUrl}-${idx}`}
+                                    type='button'
+                                    onClick={() => setActiveImage(imgUrl)}
+                                    className={`${styles.detail__main__left__thumb} ${
+                                        activeImage === imgUrl
+                                            ? styles.detail__main__left__thumb__active
+                                            : ''
+                                    }`}
+                                >
+                                    <FallbackImage
+                                        src={imgUrl}
+                                        alt={`${product?.name || 'Product'} preview ${idx + 1}`}
+                                        width={72}
+                                        height={72}
+                                    />
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
                 <div className={styles.detail__main__right}>
                     <h1 className={styles.detail__main__right__title}>
@@ -93,6 +161,12 @@ const DetailProductView = (props: PropTypes) => {
                     <p className={styles.detail__main__right__price}>
                         {convertIDR(product?.price)}
                     </p>
+                    {isServiceProduct && (
+                        <div className={styles.detail__main__right__serviceNote}>
+                            Digital / Commission service — no shipping fee, add
+                            your brief or reference link at checkout.
+                        </div>
+                    )}
                     <p className={styles.detail__main__right__description}>
                         {product?.description || 'No description provided'}
                     </p>
@@ -116,7 +190,7 @@ const DetailProductView = (props: PropTypes) => {
                                         id={`type-${item.type}`}
                                         name='type'
                                         disabled={item.qty === 0}
-                                        onClick={() =>
+                                        onChange={() =>
                                             setSelectedType(item.type)
                                         }
                                         checked={selectedType === item.type}
@@ -127,7 +201,9 @@ const DetailProductView = (props: PropTypes) => {
                                         }
                                         htmlFor={`type-${item.type}`}
                                     >
-                                        {item.type}
+                                        {item.qty > 0
+                                            ? `${item.type} (${item.qty} left)`
+                                            : `${item.type} (Out of stock)`}
                                     </label>
                                 </div>
                             )

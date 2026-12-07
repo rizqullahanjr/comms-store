@@ -21,6 +21,16 @@
         overflow-y: auto;
         -ms-overflow-style: none;
         scrollbar-width: none;
+        &__meta,
+        &__section {
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 10px;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
         &__order {
             display: flex;
             flex-direction: column;

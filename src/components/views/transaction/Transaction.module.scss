@@ -1,10 +1,65 @@
 .transaction {
     display: flex;
     align-items: center;
+    justify-content: center;
     flex-direction: column;
-    height: 100%;
-    padding: 12rem 4rem;
-    gap: 1rem;
+    min-height: 80vh;
+    padding: 120px 24px 48px;
+    &__card {
+        max-width: 560px;
+        width: 100%;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 36px 28px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+    &__icon {
+        font-size: 56px;
+        &__success {
+            color: #16a34a;
+        }
+        &__warning {
+            color: #d97706;
+        }
+        &__danger {
+            color: #dc2626;
+        }
+        &__info {
+            color: #2563eb;
+        }
+        &__neutral {
+            color: #4b5563;
+        }
+    }
+    &__subtitle {
+        color: #555;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+    &__details {
+        width: 100%;
+        background: #f9fafb;
+        border-radius: 10px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 14px;
+        text-align: left;
+    }
+    &__actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 8px;
+    }
     &__button {
         width: fit-content;
     }

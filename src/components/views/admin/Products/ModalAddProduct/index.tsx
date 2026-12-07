@@ -30,6 +30,7 @@ const ModalAddProduct = (props: Proptypes) => {
     const [isLoading, setIsLoading] = useState(false)
     const [stockCount, setStockCount] = useState([{ type: '', qty: 0 }])
     const [uploadedImage, setUploadedImage] = useState<File | null>(null)
+    const [galleryFiles, setGalleryFiles] = useState<File[]>([])
 
     const handleStock = (e: any, i: number, type: string) => {
         const newStockCount: any = [...stockCount]
@@ -61,6 +62,11 @@ const ModalAddProduct = (props: Proptypes) => {
             return
         }
 
+        if (galleryFiles.some(galleryFile => !validateImageSize(galleryFile))) {
+            setIsLoading(false)
+            return
+        }
+
         const data = {
             name: form.name.value,
             price: Number(form.price.value),
@@ -71,7 +77,8 @@ const ModalAddProduct = (props: Proptypes) => {
                 qty: Number(stock.qty)
             })),
             description: form.description.value, // Add description
-            image: null
+            image: null,
+            gallery: [] as string[]
         }
 
         try {
@@ -81,15 +88,34 @@ const ModalAddProduct = (props: Proptypes) => {
             }
 
             const productId = result.data.data.id
+            const updatePayload: { image?: string; gallery?: string[] } = {}
+
             if (file) {
-                const newImageURL = await uploadService.uploadImage(
+                updatePayload.image = await uploadService.uploadImage(
                     file,
                     'products',
                     productId
                 )
+            }
+
+            if (galleryFiles.length > 0) {
+                const timestamp = Date.now()
+                updatePayload.gallery = await Promise.all(
+                    galleryFiles.map((galleryFile, index) =>
+                        uploadService.uploadImage(
+                            galleryFile,
+                            'products',
+                            productId,
+                            `gallery-${timestamp}-${index}`
+                        )
+                    )
+                )
+            }
+
+            if (updatePayload.image || updatePayload.gallery) {
                 const updateResult = await productServices.updateProduct(
                     productId,
-                    { image: newImageURL }
+                    updatePayload
                 )
                 if (updateResult.status !== 200) {
                     throw new Error('Failed to save product image')
@@ -98,6 +124,7 @@ const ModalAddProduct = (props: Proptypes) => {
 
             setIsLoading(false)
             setUploadedImage(null)
+            setGalleryFiles([])
             form.reset()
             setModalAddProducts(false)
             const { data: productsResponse } =
@@ -197,6 +224,29 @@ const ModalAddProduct = (props: Proptypes) => {
                     uploadedImage={uploadedImage}
                     setUploadedImage={setUploadedImage}
                 />
+                <div className={styles.form__gallery}>
+                    <label htmlFor='gallery'>
+                        Gallery Images (optional, max 4)
+                    </label>
+                    <input
+                        id='gallery'
+                        name='gallery'
+                        type='file'
+                        accept='image/*'
+                        multiple
+                        onChange={e => {
+                            const selected = Array.from(
+                                e.currentTarget.files ?? []
+                            ).slice(0, 4)
+                            setGalleryFiles(selected)
+                        }}
+                    />
+                    {galleryFiles.length > 0 && (
+                        <span className={styles.form__gallery__hint}>
+                            {galleryFiles.length} image(s) selected
+                        </span>
+                    )}
+                </div>
                 <Button type='submit' disabled={isLoading}>
                     {isLoading ? 'Adding Product...' : 'Add Product'}
                 </Button>

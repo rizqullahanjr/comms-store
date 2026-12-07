@@ -11,6 +11,13 @@ const endpoint = {
 const userServices = {
     getAllUsers: () => instance.get(endpoint.users),
     getAllTransactions: () => instance.get(endpoint.transaction),
+    updateTransactionStatus: (data: {
+        userId: string
+        order_id: string
+        fulfillment_status: string
+        courier?: string
+        tracking_number?: string
+    }) => instance.put(endpoint.transaction, data),
     updateUser: (id: string, data: any) =>
         instance.put(`${endpoint.users}/${id}`, { data }),
     deleteUser: (id: string) => instance.delete(`${endpoint.users}/${id}`),

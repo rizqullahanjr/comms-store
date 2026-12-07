@@ -4,10 +4,12 @@ export type CloudinaryCollection = 'products' | 'users'
 
 export function buildCloudinaryPublicId(
     collection: CloudinaryCollection,
-    id: string
+    id: string,
+    assetName?: string
 ): string {
-    const assetName = collection === 'users' ? 'profile' : 'main'
-    return `comms-store/${collection}/${id}/${assetName}`
+    const resolvedAsset =
+        assetName || (collection === 'users' ? 'profile' : 'main')
+    return `comms-store/${collection}/${id}/${resolvedAsset}`
 }
 
 export function extractCloudinaryPublicId(url: string): string | null {
@@ -21,10 +23,11 @@ export function extractCloudinaryPublicId(url: string): string | null {
 export async function uploadImageToCloudinary(
     fileDataUrl: string,
     collection: CloudinaryCollection,
-    id: string
+    id: string,
+    assetName?: string
 ): Promise<string> {
     const cloudinary = getCloudinary()
-    const publicId = buildCloudinaryPublicId(collection, id)
+    const publicId = buildCloudinaryPublicId(collection, id, assetName)
 
     const result = await cloudinary.uploader.upload(fileDataUrl, {
         public_id: publicId,

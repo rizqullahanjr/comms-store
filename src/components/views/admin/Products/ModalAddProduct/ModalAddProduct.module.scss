@@ -21,4 +21,14 @@
             margin: 20px 0;
         }
     }
+    &__gallery {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 10px 0 16px;
+        &__hint {
+            font-size: 12px;
+            color: #666;
+        }
+    }
 }

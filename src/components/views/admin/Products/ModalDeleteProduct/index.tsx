@@ -27,10 +27,21 @@ const ModalDeleteProduct = (props: PropTypes) => {
             )
             if (result.status === 200) {
                 try {
-                    await uploadService.deleteImage(
-                        'products',
-                        deletedProduct.id,
-                        deletedProduct.image
+                    const urlsToDelete = [
+                        deletedProduct.image,
+                        ...(Array.isArray(deletedProduct.gallery)
+                            ? deletedProduct.gallery
+                            : [])
+                    ].filter(Boolean)
+
+                    await Promise.all(
+                        urlsToDelete.map(url =>
+                            uploadService.deleteImage(
+                                'products',
+                                deletedProduct.id,
+                                url
+                            )
+                        )
                     )
                 } catch (err) {
                     console.error('Failed to delete product image:', err)

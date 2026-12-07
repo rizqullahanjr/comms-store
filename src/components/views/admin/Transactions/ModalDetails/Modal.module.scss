@@ -21,6 +21,23 @@
         overflow-y: auto;
         -ms-overflow-style: none;
         scrollbar-width: none;
+        &__section {
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 10px;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        &__form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+        }
         &__order {
             display: flex;
             flex-direction: column;

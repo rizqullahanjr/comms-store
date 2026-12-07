@@ -65,6 +65,38 @@
         }
     }
 
+    &__right {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    &__cart {
+        position: relative;
+        color: #fff;
+        font-size: 24px;
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+
+        &__badge {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background-color: #007bff;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+
     &__profile {
         position: relative;
         display: flex;

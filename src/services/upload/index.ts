@@ -26,7 +26,8 @@ const uploadService = {
     uploadImage: async (
         file: File,
         collection: UploadCollection,
-        id: string
+        id: string,
+        assetName?: string
     ): Promise<string> => {
         if (!file.type.startsWith('image/')) {
             throw new Error('File must be an image')
@@ -39,7 +40,8 @@ const uploadService = {
         const { data } = await instance.post('/api/upload', {
             file: dataUrl,
             collection,
-            id
+            id,
+            ...(assetName ? { assetName } : {})
         })
 
         if (!data?.status || !data?.data?.url) {

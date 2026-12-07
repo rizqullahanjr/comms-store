@@ -32,6 +32,10 @@ const ModalUpdateProduct = (props: Proptypes) => {
     const [isLoading, setIsLoading] = useState(false)
     const [stockCount, setStockCount] = useState(updatedProduct.stock)
     const [uploadedImage, setUploadedImage] = useState<File | null>(null)
+    const [existingGallery, setExistingGallery] = useState<string[]>(
+        Array.isArray(updatedProduct.gallery) ? updatedProduct.gallery : []
+    )
+    const [newGalleryFiles, setNewGalleryFiles] = useState<File[]>([])
 
     const handleStock = (e: any, i: number, type: string) => {
         const newStockCount: any = [...stockCount]
@@ -42,7 +46,8 @@ const ModalUpdateProduct = (props: Proptypes) => {
 
     const updateProduct = async (
         newImageURL: string = updatedProduct.image,
-        form: any
+        form: any,
+        galleryURLs: string[] = existingGallery
     ) => {
         const data = {
             name: form.name.value,
@@ -51,7 +56,8 @@ const ModalUpdateProduct = (props: Proptypes) => {
             availability: form.availability.value,
             stock: stockCount,
             description: form.description.value, // Add description
-            image: newImageURL
+            image: newImageURL,
+            gallery: galleryURLs
         }
         const result = await productServices.updateProduct(
             updatedProduct.id,
@@ -60,6 +66,7 @@ const ModalUpdateProduct = (props: Proptypes) => {
         if (result.status === 200) {
             setIsLoading(false)
             setUploadedImage(null)
+            setNewGalleryFiles([])
             form.reset()
             setUpdatedProduct(false)
             const { data } = await productServices.getAllProducts()
@@ -84,24 +91,52 @@ const ModalUpdateProduct = (props: Proptypes) => {
         const file: File | undefined = form.image.files[0]
 
         try {
-            if (file) {
-                if (file.size >= 1048576) {
-                    setIsLoading(false)
-                    setToaster({
-                        variant: 'danger',
-                        message: 'Image size should not exceed 1MB'
-                    })
-                    return
-                }
-                const newImageURL = await uploadService.uploadImage(
-                    file,
-                    'products',
-                    updatedProduct.id
-                )
-                await updateProduct(newImageURL, form)
-            } else {
-                await updateProduct(updatedProduct.image, form)
+            if (file && file.size >= 1048576) {
+                setIsLoading(false)
+                setToaster({
+                    variant: 'danger',
+                    message: 'Image size should not exceed 1MB'
+                })
+                return
             }
+
+            if (newGalleryFiles.some(gFile => gFile.size >= 1048576)) {
+                setIsLoading(false)
+                setToaster({
+                    variant: 'danger',
+                    message: 'Each gallery image should not exceed 1MB'
+                })
+                return
+            }
+
+            const newImageURL = file
+                ? await uploadService.uploadImage(
+                      file,
+                      'products',
+                      updatedProduct.id
+                  )
+                : updatedProduct.image
+
+            let uploadedGallery: string[] = []
+            if (newGalleryFiles.length > 0) {
+                const timestamp = Date.now()
+                uploadedGallery = await Promise.all(
+                    newGalleryFiles.map((gFile, idx) =>
+                        uploadService.uploadImage(
+                            gFile,
+                            'products',
+                            updatedProduct.id,
+                            `gallery-${timestamp}-${idx}`
+                        )
+                    )
+                )
+            }
+
+            const combinedGallery = [...existingGallery, ...uploadedGallery].slice(
+                0,
+                4
+            )
+            await updateProduct(newImageURL, form, combinedGallery)
         } catch (error) {
             console.error(error)
             setIsLoading(false)
@@ -175,6 +210,62 @@ const ModalUpdateProduct = (props: Proptypes) => {
                         uploadedImage={uploadedImage}
                         setUploadedImage={setUploadedImage}
                     />
+                </div>
+                <div className={styles.form__gallery}>
+                    <label htmlFor='update-gallery'>
+                        Gallery Images (max 4 total)
+                    </label>
+                    {existingGallery.length > 0 && (
+                        <div className={styles.form__gallery__grid}>
+                            {existingGallery.map((url, idx) => (
+                                <div
+                                    key={`${url}-${idx}`}
+                                    className={styles.form__gallery__item}
+                                >
+                                    <FallbackImage
+                                        src={url}
+                                        alt={`Gallery ${idx + 1}`}
+                                        width={64}
+                                        height={64}
+                                    />
+                                    <button
+                                        type='button'
+                                        aria-label='Remove gallery image'
+                                        onClick={() =>
+                                            setExistingGallery(prev =>
+                                                prev.filter((_, i) => i !== idx)
+                                            )
+                                        }
+                                    >
+                                        ×
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    <input
+                        id='update-gallery'
+                        name='gallery'
+                        type='file'
+                        accept='image/*'
+                        multiple
+                        onChange={e => {
+                            const remainingSlots = Math.max(
+                                0,
+                                4 - existingGallery.length
+                            )
+                            const selected = Array.from(
+                                e.currentTarget.files ?? []
+                            ).slice(0, remainingSlots)
+                            setNewGalleryFiles(selected)
+                        }}
+                    />
+                    {newGalleryFiles.length > 0 && (
+                        <span className={styles.form__gallery__hint}>
+                            +{newGalleryFiles.length} new gallery image(s)
+                            selected
+                        </span>
+                    )}
                 </div>
                 <label htmlFor='stock'>Stock</label>
                 {stockCount.map(

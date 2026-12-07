@@ -1,33 +1,68 @@
 .product {
     padding: 100px 1.5rem;
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
     &__title {
         font-size: 36px;
         font-weight: 500;
     }
+    &__controls {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        &__search {
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            min-width: 240px;
+            font-size: 14px;
+        }
+        &__sort {
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+        }
+    }
     &__main {
         display: flex;
-        gap: 60px;
+        gap: 40px;
         &__filter {
-            width: 15%;
+            width: 220px;
+            flex-shrink: 0;
             &__data {
-                padding: 20px 0;
+                padding: 16px 0;
                 border-bottom: 1px solid #000;
                 &__title {
-                    font-size: 18px;
+                    font-size: 16px;
                     font-weight: 600;
                 }
                 &__list {
                     display: flex;
                     flex-direction: column;
-                    gap: 5px;
-                    margin-top: 5px;
+                    gap: 8px;
+                    margin-top: 10px;
                     &__item {
-                        &__label{
+                        display: flex;
+                        align-items: center;
+                        &__label {
                             margin-left: 10px;
                             font-size: 15px;
+                            cursor: pointer;
                         }
                     }
                 }
+            }
+            &__reset {
+                margin-top: 16px;
+                width: 100%;
             }
         }
         &__content {
@@ -35,6 +70,27 @@
             display: flex;
             flex-wrap: wrap;
             gap: 20px;
+            align-items: flex-start;
+        }
+    }
+    &__empty {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 32px;
+        border: 1px dashed #ccc;
+        border-radius: 10px;
+        width: 100%;
+        align-items: flex-start;
+        color: #555;
+    }
+}
+
+@media (max-width: 768px) {
+    .product__main {
+        flex-direction: column;
+        &__filter {
+            width: 100%;
         }
     }
 }
